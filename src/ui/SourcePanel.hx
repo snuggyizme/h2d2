@@ -6,9 +6,9 @@ class SourcePanel extends VBox {
 	public function new() : Void {
 		super();
 		
-		addClass("panel");
+		addClass("panel"); // ts does nothing bruh i have to do ts myself
 		backgroundColor = 0x1e1e1e;
-		
+
 		percentWidth = 25.0;
 		percentHeight = 100.0;
 	}

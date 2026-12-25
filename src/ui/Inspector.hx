@@ -6,8 +6,7 @@ class Inspector extends VBox {
 	public function new() : Void {
 		super();
 		
-		id = "inspectorPanel";
-		addClass("panel");
+		addClass("panel"); // ts does nothing bruh i have to do ts myself
 		backgroundColor = 0x1e1e1e;
 		
 		percentWidth = 33.0;
