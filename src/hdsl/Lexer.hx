@@ -10,6 +10,7 @@ enum TokenType {
 	BRACE_CLOSE;
 	DOLLAR;
 	COMMA;
+	DOT;
 
 	IDENTIFIER(name: String);
 
@@ -150,6 +151,8 @@ class Lexer {
 			case ",":
 				add(COMMA, char);
 			
+			case ".":
+				if ( isTrueDigit(get(1)) ) { add(DOT, char); } else { scanNumber(); }
 			
 			// OPERATORS (oh boy...)
 			
