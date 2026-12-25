@@ -1,3 +1,5 @@
 -cp src
 --main Main
+-lib haxeui-core
+-lib haxeui-openfl
 --hl quickBin/h2d2.hl
