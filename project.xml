@@ -7,6 +7,7 @@
 	<window width="1280" height="720" maximized="true" resizable="true" allow-high-dpi="true" background="#FFFFFF" fps="60" />
 
 	<source path="src" />
+	<assets path="assets" rename="assets" />
 	
 	<haxelib name="openfl" />
 	<haxelib name="haxeui-core" />

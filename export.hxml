@@ -1,5 +1,0 @@
--cp src
---main Main
--lib haxeui-core
--lib haxeui-openfl
---cpp bin/h2d2.cpp
