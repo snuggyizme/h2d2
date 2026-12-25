@@ -1,0 +1,12 @@
+{
+  "css.lint.validProperties": [
+    "spacing",
+    "vertical-spacing",
+    "horizontal-spacing",
+    "icon",
+    "icon-position",
+    "auto-size",
+    "text-align"
+  ]
+}
+
