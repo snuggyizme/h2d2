@@ -1,5 +1,6 @@
 package ui;
 
+import haxe.ui.containers.HorizontalSplitter;
 import haxe.ui.containers.HBox;
 import haxe.ui.containers.VBox;
 

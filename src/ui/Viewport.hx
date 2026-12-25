@@ -1,6 +1,7 @@
 package ui;
 
-import flash.display.PNGEncoderOptions;
+import openfl.display.Sprite;
+import openfl.display.PNGEncoderOptions;
 import haxe.io.Bytes;
 import openfl.filters.ShaderFilter;
 import openfl.display.Shader;
