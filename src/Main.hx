@@ -1,25 +1,25 @@
-import openfl.Assets;
-import haxe.ui.Toolkit;
-import ui.Scene;
-import haxe.ui.HaxeUIApp;
+// import openfl.Assets;
+// import haxe.ui.Toolkit;
+// import ui.Scene;
+// import haxe.ui.HaxeUIApp;
 
-class Main extends HaxeUIApp {
-	private static function main() : Void {
-		var app = new Main();
-		app.ready(
-			function() : Void {
-				app.addComponent(app.scene = new Scene());
-				app.start();
-			}
-		);
-	}
+// class Main extends HaxeUIApp {
+// 	private static function main() : Void {
+// 		var app = new Main();
+// 		app.ready(
+// 			function() : Void {
+// 				app.addComponent(app.scene = new Scene());
+// 				app.start();
+// 			}
+// 		);
+// 	}
 
-	public function new() : Void {
-		super();
+// 	public function new() : Void {
+// 		super();
 
-		Toolkit.theme = "dark";
-		Toolkit.styleSheet.parse(Assets.getText("assets/styles.css"));
-	}
+// 		Toolkit.theme = "dark";
+// 		Toolkit.styleSheet.parse(Assets.getText("assets/styles.css"));
+// 	}
 
-	public var scene: Scene;
-}
+// 	public var scene: Scene;
+// }
