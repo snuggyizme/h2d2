@@ -75,22 +75,31 @@ enum TokenType {
 }
 
 class Lexer {
-	private static var source: String = "";
+	private static var source: String;
 
-	private static var tokens: Array<Token> = [];
+	private static var tokens: Array<Token>;
 
-	private static var i: Int = 0;
+	public static var errors: Array<LexerError>; // Fetch them yourself
+
+	private static var i: Int;
 	private static var line: Int = 1;
 	private static var col: Int = 1;
 
 	public static function tokenize(x: String) : Array<Token> {
-		trace("@ Lexer.tokenize()");
-
-		source = x;
+		reset(x);
 
 		while ( inFile() ) { scanToken(); }
 
 		return tokens;
+	}
+
+	private static function reset(x: String) : Void {
+		source = x;
+		tokens = [];
+		errors = [];
+		i = 0;
+		line = 1;
+		col = 1;
 	}
 
 	private static function scanToken() : Void {
@@ -159,11 +168,11 @@ class Lexer {
 				if ( inFile(1) && get(1) == "=" ) {
 					add(OP_MUL_ASSIGN, "*=");
 				} else
-				{ // Thank god it gets shorter here guh im sweating
+				{ // Thank god it gets shorter here guh im sweating (foreshadowing)
 					add(OP_MUL, char);
 				}
 			
-			case "/": // Are you fucking kidding me it gets more complicated again-
+			case "/":
 				if ( inFile(1) && get(1) == "=" ) {
 					add(OP_DIV_ASSIGN, "/=");
 				} else
@@ -183,7 +192,7 @@ class Lexer {
 					scanNumber();
 				} else
 				if ( isAlpha(char) ) {
-					scanIdentifier();
+					// scanIdentifier();
 				} else
 				{
 
@@ -198,7 +207,7 @@ class Lexer {
 	}
 
 	private static inline function inFile(offset: Int = 0) : Bool {
-		return !((i + offset)>= source.length);
+		return !((i + offset) >= source.length);
 	}
 
 	private static inline function skipComment() : Void {
@@ -225,6 +234,16 @@ class Lexer {
 
 		tokens.push(new Token(type, lexeme, y, x));
 	}
+
+	private static function scanNumber() {
+		while ( inFile() && isDigit(get()) ) {
+			next();
+		}
+	}
+
+	private static function err(x: String) /* This is evil add() */ : Void {
+		errors.push(new LexerError(x, line, col));
+	}
 }
 
 class Token {
@@ -238,5 +257,17 @@ class Token {
 		this.lexeme = b;
 		this.line = c;
 		this.col = d;
+	}
+}
+
+class LexerError {
+	public var message: String;
+	public var line: Int;
+	public var column: Int;
+
+	public function new(a: String, b: Int, c: Int) : Void {
+		this.message = a;
+		this.line = b;
+		this.column = c;
 	}
 }
