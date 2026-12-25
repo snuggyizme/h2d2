@@ -1,7 +1,7 @@
 uniform float iterations; Uniforms are set in h2d2 in the inspector.
 uniform float speed;
 
-state float a = 0.0;
+buffer float a = 0.0;
 
 init {
 	pass; You can omit any of the three stages if you don't need them but this is a demo to show you all three of them.

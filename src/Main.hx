@@ -1,3 +1,4 @@
+import hdsl.HdslUtils;
 import openfl.Assets;
 import haxe.ui.Toolkit;
 import ui.Scene;
@@ -19,6 +20,10 @@ class Main extends HaxeUIApp {
 
 		Toolkit.theme = "dark";
 		Toolkit.styleSheet.parse(Assets.getText("assets/styles.css"));
+
+		// Lexer testing
+		var sample: String = Assets.getText("hdslSamples/1.hdsl");
+		HdslUtils.transpileToGLSL(sample);
 	}
 
 	public var scene: Scene;

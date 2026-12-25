@@ -82,8 +82,11 @@ class Lexer {
 	public static var errors: Array<LexerError>; // Fetch them yourself
 
 	private static var i: Int;
-	private static var line: Int = 1;
-	private static var col: Int = 1;
+	private static var line: Int;
+	private static var col: Int;
+
+	private static var tokenStartReadLine: Int;
+	private static var tokenStartReadCol: Int;
 
 	public static function tokenize(x: String) : Array<Token> {
 		reset(x);
@@ -103,6 +106,9 @@ class Lexer {
 	}
 
 	private static function scanToken() : Void {
+		tokenStartReadLine = line;
+		tokenStartReadCol = col;
+
 		var char: String = next();
 
 		switch ( char ) {
@@ -183,10 +189,60 @@ class Lexer {
 				if ( inFile(1) && get(1) == "/" ) {
 					var ass: Bool = ( inFile(2) && get(2) == "=" );
 					add(( ass ) ? OP_FLOOR_DIV_ASSIGN : OP_FLOOR_DIV, ( ass ) ? "//=" : "//");
-					next(( ass ) ? 3 : 2);
+					next(( ass ) ? 2 : 1);
 				} else
 				{
 					add(OP_DIV, char);
+				}
+			
+			case "%":
+				if ( inFile(1) && get(1) == "=" ) {
+					add(OP_MOD_ASSIGN, "%=");
+				} else
+				{
+					add(OP_MOD, char);
+				}
+			
+			case "=":
+				if ( inFile(1) && get(1) == "=" ) {
+					add(OP_EQ, "==");
+				} else
+				{
+					add(OP_ASSIGN, char);
+				}
+			
+			case "!":
+				if ( inFile(1) && get(1) == "=" ) {
+					add(OP_NEQ, "!=");
+				} else
+				{
+					add(OP_NOT, char);
+				}
+			
+			case ">":
+				if ( inFile(1) && get(1) == "=" ) {
+					add(OP_GTE, ">=");
+				} else
+				{
+					add(OP_GT, char);
+				}
+			
+			case "<":
+				if ( inFile(1) && get(1) == "=" ) {
+					add(OP_LTE, "<=");
+				} else
+				{
+					add(OP_LT, char);
+				}
+			
+			case "&": /* wow!! ↓↓ reference */
+				if ( inFile(1) && get(1) == "&" ) {
+					add(OP_AND, "&&");
+				}
+			
+			case "|":
+				if ( inFile(1) && get(1) == "|" ) {
+					add(OP_OR, "||");
 				}
 			
 			
@@ -200,7 +256,7 @@ class Lexer {
 					scanIdentifier();
 				} else
 				{
-
+					err("Unexpected character");
 				}
 		}
 	}
@@ -227,7 +283,7 @@ class Lexer {
 	}
 
 	private static inline function isDigit(x: String) : Bool {
-		return ( ( x >= "0" ) && ( x <= "9" ) ) || ( x == "." ) || ( x == "_" ); // Allow _ for spacing (e.g. 1_000_000)
+		return ( ( x >= "0" ) && ( x <= "9" ) ) /* || ( x == "." ) Begone :3 */ || ( x == "_" ); // Allow _ for spacing (e.g. 1_000_000)
 	}
 
 	private static inline function isAlpha(x: String) : Bool {
@@ -239,20 +295,21 @@ class Lexer {
 	}
 
 	private static inline function add(type: TokenType, lexeme: String, y: Int = -1, x: Int = -1) : Void {
-		y = ( y == -1 ) ? line : y;
-		x = ( x == -1 ) ? col  : x;
+		y = ( y == -1 ) ? tokenStartReadLine : y;
+		x = ( x == -1 ) ? tokenStartReadCol  : x;
 
 		tokens.push(new Token(type, lexeme, y, x));
 	}
 
 	private static function scanNumber() {
 		var points: Int = 0;
-		var start: Int = i;
+		var start: Int = i - 1;
 		while ( inFile() && isDigit(get()) ) {
 			next();
 			if ( get() == "." ) {
 				if ( points >= 1 ) {
-					break;
+					err("Got multiple decimal points");
+					return;
 				} else
 				{
 					points++;
@@ -268,7 +325,7 @@ class Lexer {
 	}
 
 	private static function scanIdentifier() {
-		var start: Int = i;
+		var start: Int = i - 1;
 		while ( inFile() && isAlphaNumeric(get()) ) { next(); }
 		var lexeme: String = [for (c in start...i) source.charAt(c)].join("");
 		var t: TokenType = switch ( lexeme ) {
@@ -316,10 +373,10 @@ class Lexer {
 }
 
 class Token {
-	var type: TokenType;
-	var lexeme: String;
-	var line: Int;
-	var col: Int;
+	public var type: TokenType;
+	public var lexeme: String;
+	public var line: Int;
+	public var col: Int;
 
 	public function new(a: TokenType, b: String, c: Int, d: Int) : Void {
 		this.type = a;
@@ -327,16 +384,24 @@ class Token {
 		this.line = c;
 		this.col = d;
 	}
+	
+	public function toString() : String {
+		return '[$line:$col] $type ($lexeme)';
+	}
 }
 
 class LexerError {
 	public var message: String;
 	public var line: Int;
-	public var column: Int;
+	public var col: Int;
 
 	public function new(a: String, b: Int, c: Int) : Void {
 		this.message = a;
 		this.line = b;
-		this.column = c;
+		this.col = c;
+	}
+
+	public function toString() : String {
+		return '! Error at $line:$col ! : $message';
 	}
 }
