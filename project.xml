@@ -4,7 +4,7 @@
 	<meta title="H2D2" package="com.sample.h2d2" version="1.0.0" company="snuggyizme" />
 	<app main="Main" path="Export" file="H2D2" />
 
-	<window width="1280" height="720" maximized="true" resizable="true" allow-high-dpi="true" background="#FFFFFF" fps="60" />
+	<window width="1280" height="720" maximized="true" resizable="true" allow-high-dpi="true" background="#EA8220" fps="60" />
 
 	<source path="src" />
 	<assets path="assets" rename="assets" />

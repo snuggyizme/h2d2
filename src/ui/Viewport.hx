@@ -10,10 +10,14 @@ import openfl.display.BitmapData;
 import haxe.ui.core.Component;
 
 class Viewport extends Component {
-	public static inline final HAXE_COLOUR: Int = Utils.noAC(0xEA8220);
+	public static inline final HAXE_COLOUR: Int = 0xEA8220;
 
 	public function new(renderW: Int, renderH: Int) : Void {
 		super();
+
+		id = "canvasPane";
+		percentWidth = 67.0;
+		percentHeight = 100.0;
 
 		renderBuffer = new BitmapData(renderW, renderH, true, HAXE_COLOUR);
 		

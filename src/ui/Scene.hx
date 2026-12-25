@@ -1,7 +1,6 @@
 package ui;
 
 import haxe.ui.containers.HorizontalSplitter;
-import haxe.ui.containers.HBox;
 import haxe.ui.containers.VBox;
 
 class Scene extends VBox {
@@ -15,17 +14,21 @@ class Scene extends VBox {
 		this.sourcePanel = new SourcePanel();
 		this.viewport = new Viewport(500, 500);
 		this.inspector = new Inspector();
-		this.hSplit = new HorizontalSplitter();
+		this.leftSplit = new HorizontalSplitter();
+		this.rightSplit = new HorizontalSplitter();
 
 		// Mount stuff
 
 		addComponent(toolBar);
-		addComponent(hSplit);
-		hSplit.percentWidth = 100.0;
-		hSplit.percentHeight = 100.0;
-		hSplit.addComponent(sourcePanel);
-		hSplit.addComponent(viewport);
-		hSplit.addComponent(inspector);
+		addComponent(leftSplit);
+		leftSplit.percentWidth = 100.0;
+		leftSplit.percentHeight = 100.0;
+		leftSplit.addComponent(sourcePanel);
+		leftSplit.addComponent(rightSplit);
+		rightSplit.percentWidth = 75.0;
+		rightSplit.percentHeight = 100.0;
+		rightSplit.addComponent(viewport);
+		rightSplit.addComponent(inspector);
 	}
 
 	public var toolBar: ToolBar;
@@ -33,5 +36,6 @@ class Scene extends VBox {
 	public var viewport: Viewport;
 	public var inspector: Inspector;
 
-	var hSplit: HorizontalSplitter;
+	var leftSplit: HorizontalSplitter;
+	var rightSplit: HorizontalSplitter;
 }
