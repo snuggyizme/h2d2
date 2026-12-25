@@ -9,6 +9,7 @@ enum TokenType {
 	BRACE_OPEN;
 	BRACE_CLOSE;
 	DOLLAR;
+	COMMA;
 
 	IDENTIFIER(name: String);
 
@@ -144,14 +145,20 @@ class Lexer {
 				add(DOLLAR, char);
 			
 			
+			// This isnt as fun... no money... <unhappy crab noises>
+
+			case ",":
+				add(COMMA, char);
+			
+			
 			// OPERATORS (oh boy...)
 			
 			case "+":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_ADD_ASSIGN, "+=");
 					next();
 				} else
-				if ( inFile(1) && get(1) == "+" ) {
+				if ( inFile() && get() == "+" ) {
 					add(OP_INC, "++");
 					next();
 				} else
@@ -160,11 +167,11 @@ class Lexer {
 				}
 			
 			case "-":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_SUB_ASSIGN, "-=");
 					next();
 				} else
-				if ( inFile(1) && get(1) == "-" ) {
+				if ( inFile() && get() == "-" ) {
 					add(OP_DEC, "--");
 					next();
 				} else
@@ -173,7 +180,7 @@ class Lexer {
 				}
 			
 			case "*":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_MUL_ASSIGN, "*=");
 					next();
 				} else
@@ -182,12 +189,12 @@ class Lexer {
 				}
 			
 			case "/":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_DIV_ASSIGN, "/=");
 					next();
 				} else
-				if ( inFile(1) && get(1) == "/" ) {
-					var ass: Bool = ( inFile(2) && get(2) == "=" );
+				if ( inFile() && get() == "/" ) {
+					var ass: Bool = ( inFile(1) && get(1) == "=" );
 					add(( ass ) ? OP_FLOOR_DIV_ASSIGN : OP_FLOOR_DIV, ( ass ) ? "//=" : "//");
 					next(( ass ) ? 2 : 1);
 				} else
@@ -196,60 +203,73 @@ class Lexer {
 				}
 			
 			case "%":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_MOD_ASSIGN, "%=");
+					next();
 				} else
 				{
 					add(OP_MOD, char);
 				}
 			
 			case "=":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_EQ, "==");
+					next();
 				} else
 				{
 					add(OP_ASSIGN, char);
 				}
 			
 			case "!":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_NEQ, "!=");
+					next();
 				} else
 				{
 					add(OP_NOT, char);
 				}
 			
 			case ">":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_GTE, ">=");
+					next();
 				} else
 				{
 					add(OP_GT, char);
 				}
 			
 			case "<":
-				if ( inFile(1) && get(1) == "=" ) {
+				if ( inFile() && get() == "=" ) {
 					add(OP_LTE, "<=");
+					next();
 				} else
 				{
 					add(OP_LT, char);
 				}
 			
 			case "&": /* wow!! ↓↓ reference */
-				if ( inFile(1) && get(1) == "&" ) {
+				if ( inFile() && get() == "&" ) {
 					add(OP_AND, "&&");
+					next();
+				} else
+				{
+					err("AND operator is formed '&&'");
 				}
 			
 			case "|":
-				if ( inFile(1) && get(1) == "|" ) {
+				if ( inFile() && get() == "|" ) {
 					add(OP_OR, "||");
+					next();
+				} else
+				{
+					err("OR operator is formed '||'");
 				}
 			
 			
 			// Now the other stuff, yippee
 
 			case _:
-				if ( isDigit(char) ) {
+				if ( ( isTrueDigit(char) ) || ( char == "." && inFile() && isTrueDigit(get()) ) ) {
 					scanNumber();
 				} else
 				if ( isAlpha(char) ) {
@@ -282,8 +302,12 @@ class Lexer {
 		return [for (x in a...b) source.charAt(x)].join("");
 	}
 
+	private static inline function isTrueDigit(x: String) : Bool {
+		return ( ( x >= "0" ) && ( x <= "9" ) );
+	}
+
 	private static inline function isDigit(x: String) : Bool {
-		return ( ( x >= "0" ) && ( x <= "9" ) ) /* || ( x == "." ) Begone :3 */ || ( x == "_" ); // Allow _ for spacing (e.g. 1_000_000)
+		return isTrueDigit(x) /* || ( x == "." ) Begone :3 */ || ( x == "_" ); // Allow _ for spacing (e.g. 1_000_000)
 	}
 
 	private static inline function isAlpha(x: String) : Bool {
@@ -301,19 +325,25 @@ class Lexer {
 		tokens.push(new Token(type, lexeme, y, x));
 	}
 
-	private static function scanNumber() {
-		var points: Int = 0;
+	private static function scanNumber() : Void {
 		var start: Int = i - 1;
-		while ( inFile() && isDigit(get()) ) {
-			next();
-			if ( get() == "." ) {
-				if ( points >= 1 ) {
+		var hasPoint: Bool = ( source.charAt(start) == "." );
+		while ( inFile() ) {
+			var c: String = get();
+
+			if ( isTrueDigit(c) || c == "_" ) {
+				next();
+			} else
+			if ( c == "." ) {
+				if ( hasPoint ) {
 					err("Got multiple decimal points");
 					return;
 				} else
-				{
-					points++;
-				}
+				hasPoint = true;
+				next();
+			} else
+			{
+				break;
 			}
 		}
 		while ( inFile() && isAlpha(get())) /* Consume optional suffixes (innovative new feature!!!!) (e.g. 10px, 500kph, 50x, 9plec) */ {
@@ -321,10 +351,10 @@ class Lexer {
 		}
 		var lexeme: String = [for (c in start...i) source.charAt(c)].join("");
 		var strippedLexeme: String = [for (c in lexeme.split("")) ( c != "_" ) ? c : ""].join(""); // rm underscores to make parser happy (I assume it wont like them)
-		add(( points > 0 ) ? LITERAL_FLOAT(Std.parseFloat(strippedLexeme)) : LITERAL_INT(Std.parseInt(strippedLexeme)), lexeme);
+		add(( hasPoint ) ? LITERAL_FLOAT(Std.parseFloat(strippedLexeme)) : LITERAL_INT(Std.parseInt(strippedLexeme)), lexeme);
 	}
 
-	private static function scanIdentifier() {
+	private static function scanIdentifier() : Void {
 		var start: Int = i - 1;
 		while ( inFile() && isAlphaNumeric(get()) ) { next(); }
 		var lexeme: String = [for (c in start...i) source.charAt(c)].join("");
