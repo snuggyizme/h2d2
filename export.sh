@@ -1,2 +1,1 @@
-mkdir -p bin
-haxe export.hxml
+haxelib run openfl build linux

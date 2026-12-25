@@ -9,10 +9,11 @@ class Main extends HaxeUIApp {
 
 	public function new() : Void {
 		Toolkit.theme = "dark";
+		Toolkit.styleSheet.parse(Assets.getText("assets/styles.css"))
 		super();
 	}
 
-	private override function start() : Void {
+	public override function start() : Void {
 		addComponent(scene = new Scene());
 		super.start();
 	}

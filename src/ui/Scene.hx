@@ -5,19 +5,24 @@ import haxe.ui.containers.HBox;
 import haxe.ui.containers.VBox;
 
 class Scene extends VBox {
-	function new() : Void {
+	public function new() : Void {
+		super();
+
+		percentWidth = 100.0;
+		percentHeight = 100.0;
+
 		this.toolBar = new ToolBar();
 		this.sourcePanel = new SourcePanel();
-		this.viewport = new Viewport();
+		this.viewport = new Viewport(500, 500);
 		this.inspector = new Inspector();
 		this.hSplit = new HorizontalSplitter();
 
 		// Mount stuff
 
 		addComponent(toolBar);
-		addComponent(hBox);
-		hSplit.percentWidth = 100;
-		hSplit.percentHeight = 100;
+		addComponent(hSplit);
+		hSplit.percentWidth = 100.0;
+		hSplit.percentHeight = 100.0;
 		hSplit.addComponent(sourcePanel);
 		hSplit.addComponent(viewport);
 		hSplit.addComponent(inspector);
@@ -28,5 +33,5 @@ class Scene extends VBox {
 	public var viewport: Viewport;
 	public var inspector: Inspector;
 
-	var hBox: HorizontalSplitter;
+	var hSplit: HorizontalSplitter;
 }

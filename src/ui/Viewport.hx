@@ -37,7 +37,7 @@ class Viewport extends Component {
 		renderBuffer.fillRect(renderBuffer.rect, HAXE_COLOUR);
 	}
 
-	private override function validateComponentlayout() : Bool {
+	private override function validateComponentLayout() : Bool {
 		var b: Bool = super.validateComponentLayout();
 		if ( ( screenDisplay != null ) && ( width > 0 ) && ( height > 0 ) ) {
 			var scale = Math.min(width / renderBuffer.width, height / renderBuffer.height);

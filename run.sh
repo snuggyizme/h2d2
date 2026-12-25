@@ -1,2 +1,1 @@
-mkdir -p quickBin
-haxe run.hxml
+haxelib run openfl test linux
