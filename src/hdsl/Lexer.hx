@@ -11,7 +11,7 @@ enum TokenType {
 	DOLLAR;
 
 	IDENTIFIER(name: String);
-	
+
 	LITERAL_FLOAT(value: Float);
 	LITERAL_INT(value: Int);
 	LITERAL_BOOL(value: Bool);
@@ -156,9 +156,11 @@ class Lexer {
 			case "-":
 				if ( inFile(1) && get(1) == "=" ) {
 					add(OP_SUB_ASSIGN, "-=");
+					next();
 				} else
 				if ( inFile(1) && get(1) == "-" ) {
 					add(OP_DEC, "--");
+					next();
 				} else
 				{
 					add(OP_SUB, "-");
@@ -167,6 +169,7 @@ class Lexer {
 			case "*":
 				if ( inFile(1) && get(1) == "=" ) {
 					add(OP_MUL_ASSIGN, "*=");
+					next();
 				} else
 				{ // Thank god it gets shorter here guh im sweating (foreshadowing)
 					add(OP_MUL, char);
@@ -175,10 +178,12 @@ class Lexer {
 			case "/":
 				if ( inFile(1) && get(1) == "=" ) {
 					add(OP_DIV_ASSIGN, "/=");
+					next();
 				} else
 				if ( inFile(1) && get(1) == "/" ) {
-					var ass: Bool = ( get(2) == "=" && inFile(2) );
+					var ass: Bool = ( inFile(2) && get(2) == "=" );
 					add(( ass ) ? OP_FLOOR_DIV_ASSIGN : OP_FLOOR_DIV, ( ass ) ? "//=" : "//");
+					next(( ass ) ? 3 : 2);
 				} else
 				{
 					add(OP_DIV, char);
@@ -192,7 +197,7 @@ class Lexer {
 					scanNumber();
 				} else
 				if ( isAlpha(char) ) {
-					// scanIdentifier();
+					scanIdentifier();
 				} else
 				{
 
@@ -200,10 +205,11 @@ class Lexer {
 		}
 	}
 
-	private static inline function next() : String {
-		i++;
-		col++;
-		return get();
+	private static inline function next(amount: Int = 1) : String {
+		var guh: String = get();
+		i += amount;
+		col += amount;
+		return guh;
 	}
 
 	private static inline function inFile(offset: Int = 0) : Bool {
@@ -211,7 +217,7 @@ class Lexer {
 	}
 
 	private static inline function skipComment() : Void {
-		while ( inFile() && next() != "\n" ) { next(); }
+		while ( inFile() && get() != "\n" ) { next(); }
 	}
 
 	private static inline function get(offset: Int = 0, size: Int = 1) : String {
@@ -221,11 +227,15 @@ class Lexer {
 	}
 
 	private static inline function isDigit(x: String) : Bool {
-		return ( x >= "0" ) && ( x <= "9" );
+		return ( ( x >= "0" ) && ( x <= "9" ) ) || ( x == "." ) || ( x == "_" ); // Allow _ for spacing (e.g. 1_000_000)
 	}
 
 	private static inline function isAlpha(x: String) : Bool {
-		return ( ( x >= "a" ) && ( x <= "z") ) || ( ( x >= "A" ) && ( x <= "Z" ) ) || ( "char" == "_" );
+		return ( ( x >= "a" ) && ( x <= "z") ) || ( ( x >= "A" ) && ( x <= "Z" ) ) || ( x == "_" );
+	}
+
+	private static inline function isAlphaNumeric(x: String) : Bool {
+		return isDigit(x) || isAlpha(x);
 	}
 
 	private static inline function add(type: TokenType, lexeme: String, y: Int = -1, x: Int = -1) : Void {
@@ -236,9 +246,68 @@ class Lexer {
 	}
 
 	private static function scanNumber() {
+		var points: Int = 0;
+		var start: Int = i;
 		while ( inFile() && isDigit(get()) ) {
 			next();
+			if ( get() == "." ) {
+				if ( points >= 1 ) {
+					break;
+				} else
+				{
+					points++;
+				}
+			}
 		}
+		while ( inFile() && isAlpha(get())) /* Consume optional suffixes (innovative new feature!!!!) (e.g. 10px, 500kph, 50x, 9plec) */ {
+			next();
+		}
+		var lexeme: String = [for (c in start...i) source.charAt(c)].join("");
+		var strippedLexeme: String = [for (c in lexeme.split("")) ( c != "_" ) ? c : ""].join(""); // rm underscores to make parser happy (I assume it wont like them)
+		add(( points > 0 ) ? LITERAL_FLOAT(Std.parseFloat(strippedLexeme)) : LITERAL_INT(Std.parseInt(strippedLexeme)), lexeme);
+	}
+
+	private static function scanIdentifier() {
+		var start: Int = i;
+		while ( inFile() && isAlphaNumeric(get()) ) { next(); }
+		var lexeme: String = [for (c in start...i) source.charAt(c)].join("");
+		var t: TokenType = switch ( lexeme ) {
+			case "const":    { DEC_CONST; }
+			case "uniform":  { DEC_UNIFORM; }
+			case "buffer":   { DEC_BUFFER; }
+
+			case "init":     { STAGE_INIT; }
+			case "repeat":   { STAGE_REPEAT; }
+			case "fragment": { STAGE_FRAGMENT; }
+
+			case "if":       { IF; }
+			case "else":     { ELSE; }
+			case "while":    { WHILE; }
+			case "break":    { BREAK; }
+			case "continue": { CONTINUE; }
+			case "return":   { RETURN; }
+			case "pass":     { PASS; }
+
+			case "void":     { TYPE_VOID; }
+			case "float":    { TYPE_FLOAT; }
+			case "int":      { TYPE_INT; }
+			case "bool":     { TYPE_BOOL; }
+			case "vec2":     { TYPE_VEC2; }
+			case "vec3":     { TYPE_VEC3; }
+			case "vec4":     { TYPE_VEC4; }
+			case "ivec2":    { TYPE_IVEC2; }
+			case "ivec3":    { TYPE_IVEC3; }
+			case "ivec4":    { TYPE_IVEC4; }
+			case "uvec2":    { TYPE_UVEC2; }
+			case "uvec3":    { TYPE_UVEC3; }
+			case "uvec4":    { TYPE_UVEC4; }
+
+			case "TRUE":     { LITERAL_BOOL(true); }
+			case "FALSE":    { LITERAL_BOOL(false); }
+
+			case _: { IDENTIFIER(lexeme); }
+		};
+		add(t, lexeme);
 	}
 
 	private static function err(x: String) /* This is evil add() */ : Void {
