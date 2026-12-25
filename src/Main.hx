@@ -9,7 +9,7 @@ class Main extends HaxeUIApp {
 
 	public function new() : Void {
 		Toolkit.theme = "dark";
-		Toolkit.styleSheet.parse(Assets.getText("assets/styles.css"))
+		Toolkit.styleSheet.parse(Assets.getText("assets/styles.css"));
 		super();
 	}
 
