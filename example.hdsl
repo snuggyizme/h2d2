@@ -7,7 +7,7 @@ init {
 	pass; You can omit any of the three stages if you don't need them but this is a demo to show you all three of them.
 }
 
-repeat iterations {
+repeat iterations { ; repeat <int> will repeat the stage for <int> times. This can also accept a literal int.
 	; You can write comments after any semicolons.
 	float x = 5.0; You can declare variables in init, repeat or fragment stages.
 	$a += speed; But to use variables across them, you must put them in the state. Increment a.
