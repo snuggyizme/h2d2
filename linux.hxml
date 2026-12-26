@@ -1,0 +1,36 @@
+-main ApplicationMain
+--macro lime._internal.macros.DefineMacro.run()
+--macro haxe.macro.Compiler.addMetadata("@:autoBuild(lime._internal.macros.AssetsMacro.embedBytes())", "haxe.io.Bytes")
+-cp /home/snuggyizme/haxelib/lime/8,3,2/src
+-D lime=8.3.2
+-cp /home/snuggyizme/haxelib/haxeui-openfl/1,7,0
+-D haxeui-openfl=1.7.0
+-D haxeui
+-cp /home/snuggyizme/haxelib/haxeui-core/1,7,0
+-D haxeui-core=1.7.0
+--macro openfl.utils._internal.ExtraParamsMacro.include()
+-cp /home/snuggyizme/haxelib/openfl/9,5,3/src
+-D openfl=9.5.3
+-cp src
+-D lime-openal
+-D native
+-D lime-openalsoft
+-D lime-curl
+-D openfl-native
+-D lime-harfbuzz
+-D lime-threads
+-D tools=8.3.2
+-D lime-cairo
+-D lime-threads-deque
+-D lime-opengl
+-D no-compilation
+-D lime-native
+-D lime-vorbis
+-D lime-cffi
+-D linux
+-D desktop
+--remap flash:openfl
+-cp Export/linux/haxe
+-cpp Export/linux/obj/
+--macro keep("Main")
+
