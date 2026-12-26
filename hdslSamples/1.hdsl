@@ -1,20 +1,27 @@
 uniform float iterations; Uniforms are set in h2d2 in the inspector.
 uniform float speed;
 
-buffer float a = 0.0;
+buffer float a = 0.0; This variable will be stored across all sections. Sections boundaries are invisible but I will mark them here with "; --------------"
 
-init {
-	pass; You can omit any of the three stages if you don't need them but this is a demo to show you all three of them.
-}
+; You can write comments after any semicolons.
 
-repeat iterations { ; repeat <int> will repeat the stage for <int> times. This can also accept a literal int.
-	; You can write comments after any semicolons.
-	float x = 5.0; You can declare variables in init, repeat or fragment stages.
+; You write both the shader body (uniforms, constants and buffers) in the file body, as well as the fragment shader.
+; The compiler can tell what is and isnt in the fragment shader:
+int foo = 100; This variable is in the fragment shader
+const int GUH = 69; This variable is in the shader header, and will be reordered by the transpiler.
+
+float x = 99.9percent; You can write custom unit names, which have no effect on your transpiled shader.
+
+; --------------
+
+repeat iterations { ; This can also accept a literal int.
+	float z = 5.0; You can declare variables in init, repeat or fragment stages.
 	$a += speed; But to use variables across them, you must put them in the state. Increment a.
-	vec4 foo = vec4(UV.x, UV.y, 0.25, 1.0); You can use built-in variables like UV in any of the three stages.
+	vec4 bar = vec4(UV.x, UV.y, 0.25, 1.0); You can use built-in variables like UV in any of the three stages.
+	float x; Since the `float x` in the above section cannot carry on down here, we can make more `x`es.
 }
 
-fragment {
-	vec4 colour = vec4(vec3($a), 1.0);
-	return fract(colour); Setting colour is returning a vec4 from the fragment stages. You can also use built-in functions like fract.
-}
+; --------------
+
+vec4 colour = vec4(vec3($a), 1.0); The loop variables 'x' and 'foo' are now out of scope
+return fract(colour); Setting colour is returning a vec4 from the fragment stages. You can also use built-in functions like fract.
