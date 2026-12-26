@@ -1,1 +1,1 @@
-haxelib run openfl test linux
+haxelib run openfl test hl
