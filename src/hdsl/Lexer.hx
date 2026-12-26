@@ -3,6 +3,7 @@ package hdsl;
 import hdsl.Lexer.TokenType.*;
 
 enum TokenType {
+	EOF;
 	SEMICOLON;
 	PAREN_OPEN;
 	PAREN_CLOSE;
@@ -94,6 +95,8 @@ class Lexer {
 		reset(x);
 
 		while ( inFile() ) { scanToken(); }
+
+		add(EOF, "");
 
 		return tokens;
 	}
