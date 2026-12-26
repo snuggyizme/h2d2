@@ -64,4 +64,5 @@ enum Stat {
 	STAT_BREAK;
 	STAT_CONTINUE;
 	STAT_BLOCK(statements: Array<Stat>);
+	STAT_REPEAT(while: Expr, do: Stat);
 }

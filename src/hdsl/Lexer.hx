@@ -37,10 +37,6 @@ enum TokenType {
 	DEC_UNIFORM;
 	DEC_BUFFER;
 
-	STAGE_INIT;
-	STAGE_REPEAT;
-	STAGE_FRAGMENT;
-
 	IF;
 	ELSE;
 	WHILE;
@@ -48,6 +44,7 @@ enum TokenType {
 	CONTINUE;
 	RETURN;
 	PASS;
+	REPEAT; // The whole point lmao
 
 	INCLUDE(path: String);
 
@@ -369,10 +366,6 @@ class Lexer {
 			case "uniform":  { DEC_UNIFORM; }
 			case "buffer":   { DEC_BUFFER; }
 
-			case "init":     { STAGE_INIT; }
-			case "repeat":   { STAGE_REPEAT; }
-			case "fragment": { STAGE_FRAGMENT; }
-
 			case "if":       { IF; }
 			case "else":     { ELSE; }
 			case "while":    { WHILE; }
@@ -380,6 +373,7 @@ class Lexer {
 			case "continue": { CONTINUE; }
 			case "return":   { RETURN; }
 			case "pass":     { PASS; }
+			case "repeat":   { REPEAT; }
 
 			case "void":     { TYPE_VOID; }
 			case "float":    { TYPE_FLOAT; }
