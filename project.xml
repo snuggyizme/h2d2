@@ -8,7 +8,7 @@
 
 	<source path="src" />
 	<assets path="assets" rename="assets" />
-	<assets path="hdslSamples" rename="hdslSamples" />
+	<assets path="h2slSamples" rename="h2slSamples" />
 	
 	<haxelib name="openfl" />
 	<haxelib name="haxeui-core" />

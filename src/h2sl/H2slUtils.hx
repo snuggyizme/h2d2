@@ -1,10 +1,10 @@
-package hdsl;
+package h2sl;
 
-import hdsl.Lexer.Token;
+import h2sl.Lexer.Token;
 
-class HdslUtils {
-	public static function transpileToGLSL(hdslCode: String) : String {
-		var tokens: Array<Token> = Lexer.tokenize(hdslCode);
+class H2slUtils {
+	public static function transpileToGLSL(h2slCode: String) : String {
+		var tokens: Array<Token> = Lexer.tokenize(h2slCode);
 		debug(tokens);
 		return "peepee"; // Critical infrastructure
 	}
@@ -14,7 +14,7 @@ class HdslUtils {
 		for (t in tokens) {
 			Sys.println("      | " + t);
 		}
-		Sys.println("ERRORS: ");
+		Sys.println("LEXER ERRORS: ");
 		for (e in Lexer.errors) {
 			Sys.println("      | " + e);
 		}

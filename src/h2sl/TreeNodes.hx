@@ -1,4 +1,11 @@
-package hdsl;
+package h2sl;
+
+class TreeNodes {}
+
+class Program {
+	public var statements: Array<Stat>;
+	public function new() {}
+}
 
 /* Stole ts out of these */
 enum Operator {
@@ -28,6 +35,22 @@ enum Operator {
 	NOT; // !
 }
 
+enum GlslType {
+	VOID;
+	FLOAT;
+	INT;
+	BOOL;
+	VEC2;
+	VEC3;
+	VEC4;
+	IVEC2;
+	IVEC3;
+	IVEC4;
+	UVEC2;
+	UVEC3;
+	UVEC4;
+}
+
 enum Literal {
 	FLOAT(value: Float);
 	INT(value: Int);
@@ -35,8 +58,8 @@ enum Literal {
 }
 
 enum DataType {
-	NAMED(name: String); // float
-	ARRAY(element: DataType, ?size: Int); // float[3]
+	NORMAL_DATA(type: GlslType); // float
+	ARRAY_DATA(element: DataType, ?size: Int); // float[3]
 }
 
 enum Callee {
@@ -56,6 +79,9 @@ enum Expr {
 
 enum Stat {
 	STAT_VAR_DEC(type: DataType, name: String, ?value: Expr);
+	STAT_CONST_DEC(type: DataType, name: String, value: Expr);
+	STAT_UNIFORM_DEC(type: DataType, name: String);
+	STAT_BUFFER_DEC(type: DataType, name: String, value: Expr);
 	STAT_ASSIGN(target: Expr, op: Operator, value: Expr);
 	STAT_RETURN(value: Expr);
 	STAT_PASS; // Genuinly the first empty one jesus
@@ -64,5 +90,12 @@ enum Stat {
 	STAT_BREAK;
 	STAT_CONTINUE;
 	STAT_BLOCK(statements: Array<Stat>);
-	STAT_REPEAT(while: Expr, do: Stat);
+	STAT_REPEAT(whileExpr: Expr, block: Stat);
+}
+
+enum VarDefModifier {
+	VDM_NONE;
+	VDM_CONST;
+	VDM_UNIFORM;
+	VDM_BUFFER;
 }
