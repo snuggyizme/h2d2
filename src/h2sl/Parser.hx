@@ -1,5 +1,6 @@
 package h2sl;
 
+import h2sl.TreeNodes.Callee;
 import h2sl.Lexer.TokenType;
 import h2sl.TreeNodes.Operator;
 import h2sl.TreeNodes.VarDefModifier;
@@ -134,11 +135,11 @@ class Parser {
 			var operatorToken: Token = next();
 			if ( ! operatorToken.isOp ) {
 				err("Expected operator, got ");
-				continue; // I don't even know.
+				return EXPR_ERR;
 			}
 			if ( operatorToken.isAssignment ) {
 				err("Cannot assign in expression");
-				continue; // I don't even know.
+				return EXPR_ERR;
 			}
 
 			var right: Expr = parseExpr(precedence + 1);
@@ -146,6 +147,40 @@ class Parser {
 		}
 
 		return left;
+	}
+
+	private static function parseIdentifier() : Expr {
+		var identifier: Token = next();
+		while ( true ) {
+			var token: Token = next();
+
+			switch ( token.type ) {
+				case PAREN_OPEN:
+					var callData: CallData = parseCall();
+					if ( callData == null ) {
+						err("Expected function args after start of function call");
+						return EXPR_ERR;
+					}
+					
+					// Function call
+					var call: Expr = EXPR_CALL(callData.callee, callData.args);
+
+					if ( next.type == DOT ) {
+						// callee(blah).googoo //
+					}
+					return call; // callee(blah)
+				
+				case DOT:
+					var shouldBeAnotherIdentifier: Token = next();
+					switch ( shouldBeAnotherIdentifier.type ) /* { KILL EVERYONE (ultrakill music is like relevant rn )}) */ {
+						case IDENTIFIER(name): // pass
+						case _: err('Expected property name to access on base \'${identifier.lexeme}\'');
+					}
+				
+				case _:
+					return EXPR_IDENTIFIER(identifier.lexeme);
+			}
+		}
 	}
 
 	private static function parsePrefix() : Expr {
@@ -162,13 +197,13 @@ class Parser {
 				EXPR_LITERAL(BOOL(value));
 			
 			case IDENTIFIER(name):
-				EXPR_IDENTIFIER(name);
+				parseIdentifier();
 			
 			case PAREN_OPEN:
 				var expression: Expr = parseExpr();
 				if ( next().type != PAREN_CLOSE ) {
 					err("Expected ')' after expression in parenthesis");
-					// TODO: How do I exit cleanly here? Too tired to think about it
+					return EXPR_ERR;
 				}
 				expression;
 			
@@ -286,4 +321,10 @@ class ParserError {
 	public function toString() : String {
 		return '! Error at $line:$col ( Near "${token.lexeme}" ) ! : $message';
 	}
+}
+
+@:structInit
+private class CallData {
+	public var callee: Callee;
+	public var args: Array<Expr>;
 }
