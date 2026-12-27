@@ -151,6 +151,15 @@ class Parser {
 
 	private static function parseIdentifier() : Expr {
 		var identifier: Token = next();
+
+		inline function parseAccess(accessThis: Expr) : Expr {
+			var shouldBeAnotherIdentifier: Token = next();
+			return switch ( shouldBeAnotherIdentifier.type ) /* { KILL EVERYONE (ultrakill music is like relevant rn )}) */ {
+				case IDENTIFIER(name): EXPR_PROPERTY_ACCESS(accessThis, EXPR_IDENTIFIER(name));
+				case _: err('Expected property name to access on base \'${identifier.lexeme}\''); EXPR_ERR;
+			}
+		}
+
 		while ( true ) {
 			var token: Token = next();
 
@@ -167,19 +176,30 @@ class Parser {
 
 					if ( next.type == DOT ) {
 						// callee(blah).googoo //
+						return parseAccess(call);
 					}
 					return call; // callee(blah)
 				
 				case DOT:
-					var shouldBeAnotherIdentifier: Token = next();
-					switch ( shouldBeAnotherIdentifier.type ) /* { KILL EVERYONE (ultrakill music is like relevant rn )}) */ {
-						case IDENTIFIER(name): // pass
-						case _: err('Expected property name to access on base \'${identifier.lexeme}\'');
-					}
+					parseAccess(EXPR_IDENTIFIER(identifier.lexeme));
 				
 				case _:
 					return EXPR_IDENTIFIER(identifier.lexeme);
 			}
+		}
+	}
+
+	/* should be called when pointer is at the <angle braces>:
+		foo ( <thing> , other , thing , googoo , gaga )
+	*/
+	private static function parseCall() : CallData {
+		var args: Array<Expr> = [];
+
+		while ( true ) {
+			var arg: Expr = parseExpr();
+			args.push(arg);
+
+			var commaToken: Token = next();
 		}
 	}
 

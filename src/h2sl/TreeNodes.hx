@@ -78,6 +78,8 @@ enum Expr {
 	EXPR_ARRAY_ACCESS(target: Expr, index: Expr);
 	EXPR_ARRAY_LITERAL(elements: Array<Expr>);
 	EXPR_UNARY(op: Operator, operand: Expr);
+	EXPR_PROPERTY_ACCESS(identifierBase: Expr, identifierAccess: Expr);
+
 	EXPR_ERR;
 }
 

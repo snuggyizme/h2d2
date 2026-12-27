@@ -1,0 +1,378 @@
+{
+  "h2d2": {
+    "src/h2sl/Parser.hx.git": [
+      {
+        "date": "2026-12-27T07:26:58.399Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 51
+      },
+      {
+        "date": "2026-12-27T07:27:19.798Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 21
+      },
+      {
+        "date": "2026-12-27T07:27:35.333Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 3
+      },
+      {
+        "date": "2026-12-27T07:28:31.238Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 56
+      },
+      {
+        "date": "2026-12-27T07:29:50.928Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 80
+      },
+      {
+        "date": "2026-12-27T07:31:00.679Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 70
+      },
+      {
+        "date": "2026-12-27T08:18:40.153Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 2859
+      },
+      {
+        "date": "2026-12-27T08:19:43.867Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 64
+      },
+      {
+        "date": "2026-12-27T08:19:51.433Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 8
+      },
+      {
+        "date": "2026-12-27T08:20:32.653Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 41
+      }
+    ],
+    "src/h2sl/TreeNodes.hx": [
+      {
+        "date": "2026-12-27T08:21:08.789Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 1
+      },
+      {
+        "date": "2026-12-27T08:21:09.998Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 1
+      },
+      {
+        "date": "2026-12-27T08:21:45.434Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 35
+      },
+      {
+        "date": "2026-12-27T08:21:48.650Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 3
+      },
+      {
+        "date": "2026-12-27T08:21:53.020Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 4
+      },
+      {
+        "date": "2026-12-27T08:22:53.813Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 61
+      },
+      {
+        "date": "2026-12-27T08:22:55.580Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 2
+      },
+      {
+        "date": "2026-12-27T08:22:56.728Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 1
+      }
+    ],
+    "src/h2sl/Parser.hx": [
+      {
+        "date": "2026-12-27T08:22:59.779Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 0
+      },
+      {
+        "date": "2026-12-27T08:23:25.617Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 26
+      },
+      {
+        "date": "2026-12-27T08:23:27.310Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 2
+      },
+      {
+        "date": "2026-12-27T08:23:52.163Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 25
+      },
+      {
+        "date": "2026-12-27T08:24:15.395Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 23
+      },
+      {
+        "date": "2026-12-27T08:24:18.917Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 4
+      },
+      {
+        "date": "2026-12-27T08:24:43.913Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 25
+      },
+      {
+        "date": "2026-12-27T08:24:47.448Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 4
+      },
+      {
+        "date": "2026-12-27T08:24:53.286Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 6
+      },
+      {
+        "date": "2026-12-27T08:25:07.483Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 14
+      },
+      {
+        "date": "2026-12-27T08:25:24.165Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 17
+      },
+      {
+        "date": "2026-12-27T08:25:47.070Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 23
+      },
+      {
+        "date": "2026-12-27T08:26:03.920Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 17
+      },
+      {
+        "date": "2026-12-27T08:27:30.588Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 87
+      },
+      {
+        "date": "2026-12-27T08:27:46.036Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 15
+      },
+      {
+        "date": "2026-12-27T08:28:00.332Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 14
+      },
+      {
+        "date": "2026-12-27T08:28:14.010Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 14
+      },
+      {
+        "date": "2026-12-27T08:28:34.096Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 20
+      },
+      {
+        "date": "2026-12-27T08:28:44.283Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 10
+      },
+      {
+        "date": "2026-12-27T08:29:00.379Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 16
+      },
+      {
+        "date": "2026-12-27T08:29:05.215Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 5
+      },
+      {
+        "date": "2026-12-27T08:29:21.601Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 16
+      },
+      {
+        "date": "2026-12-27T08:29:47.299Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 26
+      },
+      {
+        "date": "2026-12-27T08:29:52.493Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 5
+      },
+      {
+        "date": "2026-12-27T08:29:52.801Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 0
+      },
+      {
+        "date": "2026-12-27T08:30:55.386Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 63
+      },
+      {
+        "date": "2026-12-27T08:32:43.562Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 108
+      },
+      {
+        "date": "2026-12-27T08:32:59.478Z",
+        "user": {
+          "name": "snuggyizme",
+          "email": "snuggyizme@gmail.com"
+        },
+        "timeSpent": 16
+      }
+    ]
+  }
+}
