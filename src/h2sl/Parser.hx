@@ -1,11 +1,12 @@
 package h2sl;
 
+import h2sl.Lexer.TokenType;
+import h2sl.TreeNodes.Operator;
 import h2sl.TreeNodes.VarDefModifier;
 import h2sl.TreeNodes.Expr;
 import h2sl.TreeNodes.GlslType;
 import h2sl.Lexer.Token;
 import h2sl.TreeNodes.Program;
-import h2sl.Lexer.TokenType.*;
 import h2sl.TreeNodes.Stat;
 import h2sl.TreeNodes.DataType.*;
 import h2sl.TreeNodes.Stat.*;
@@ -77,19 +78,115 @@ class Parser {
 		}
 	}
 
-	private static function parseExpr() : Expr {
-		while ( ( get().type != EOF ) && ( get().type != SEMICOLON ) ) {
-			var token: Token = next();
-			
+	private static function tokenToOp(token: Token) : Operator {
+		return switch ( token.type ) {
+			case OP_ADD: ADD;
+			case OP_SUB: SUB;
+			case OP_MUL: MUL;
+			case OP_DIV: DIV;
+			case OP_FLOOR_DIV: FLOOR_DIV;
+			case OP_MOD: MOD;
+			case OP_ASSIGN: ASSIGN;
+			case OP_ADD_ASSIGN: ADD_ASSIGN;
+			case OP_SUB_ASSIGN: SUB_ASSIGN;
+			case OP_MUL_ASSIGN: MUL_ASSIGN;
+			case OP_DIV_ASSIGN: DIV_ASSIGN;
+			case OP_FLOOR_DIV_ASSIGN: FLOOR_DIV_ASSIGN;
+			case OP_MOD_ASSIGN: MOD_ASSIGN;
+			case OP_EQ: EQ;
+			case OP_NEQ: NEQ;
+			case OP_LT: LT;
+			case OP_GT: GT;
+			case OP_LTE: LTE;
+			case OP_GTE: GTE;
+			case OP_INC: INC;
+			case OP_DEC: DEC;
+			case OP_AND: AND;
+			case OP_OR: OR;
+			case OP_NOT: NOT;
+			case _: null; // death
 		}
+	}
+
+	private static function getPrecedence(type: TokenType) : Int {
+		return switch ( type ) {
+			case OP_OR: 1;
+			case OP_AND: 2;
+			case OP_EQ | OP_NEQ: 3;
+			case OP_LT | OP_GT | OP_LTE | OP_GTE: 4;
+			case OP_ADD | OP_SUB: 5;
+			case OP_MUL | OP_DIV | OP_FLOOR_DIV | OP_MOD: 6;
+			case _: -1;
+		}
+	}
+
+	private static function parseExpr(minPrec: Int = 0) : Expr {
+		var left: Expr = parsePrefix();
 		
+		while ( true ) {
+			var precedence: Int = getPrecedence(get().type);
+
+									  /* not ann operator */
+			if ( precedence < minPrec || precedence == -1 ) {
+				break;
+			}
+			
+			var operatorToken: Token = next();
+			if ( ! operatorToken.isOp ) {
+				err("Expected operator, got ");
+				continue; // I don't even know.
+			}
+			if ( operatorToken.isAssignment ) {
+				err("Cannot assign in expression");
+				continue; // I don't even know.
+			}
+
+			var right: Expr = parseExpr(precedence + 1);
+			left = EXPR_BINARY(left, tokenToOp(operatorToken), right);
+		}
+
+		return left;
+	}
+
+	private static function parsePrefix() : Expr {
+		var token: Token = next();
+
+		return switch ( token.type ) {
+			case LITERAL_INT(value):
+				EXPR_LITERAL(INT(value));
+
+			case LITERAL_FLOAT(value):
+				EXPR_LITERAL(FLOAT(value));
+			
+			case LITERAL_BOOL(value):
+				EXPR_LITERAL(BOOL(value));
+			
+			case IDENTIFIER(name):
+				EXPR_IDENTIFIER(name);
+			
+			case PAREN_OPEN:
+				var expression: Expr = parseExpr();
+				if ( next().type != PAREN_CLOSE ) {
+					err("Expected ')' after expression in parenthesis");
+					// TODO: How do I exit cleanly here? Too tired to think about it
+				}
+				expression;
+			
+			case OP_NOT | OP_ADD | OP_SUB:
+				var operand: Expr = parseExpr(7);
+				EXPR_UNARY(tokenToOp(token), operand);
+			
+			case _:
+				err("Expected expression");
+				null;
+		}
 	}
 
 	private static function parseVec() {
 
 	}
 
-	private static function passeVarDec() : Void {
+	private static function parseVarDec() : Void {
 		var mod: VarDefModifier = switch ( get(0).type ) {
 			case DEC_CONST: VDM_CONST;
 			case DEC_UNIFORM: VDM_UNIFORM;

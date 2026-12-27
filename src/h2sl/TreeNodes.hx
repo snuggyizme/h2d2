@@ -1,5 +1,7 @@
 package h2sl;
 
+import h2sl.Lexer.Token;
+
 class TreeNodes {}
 
 class Program {
@@ -75,6 +77,7 @@ enum Expr {
 	EXPR_CALL(callee: Callee, args: Array<Expr>);
 	EXPR_ARRAY_ACCESS(target: Expr, index: Expr);
 	EXPR_ARRAY_LITERAL(elements: Array<Expr>);
+	EXPR_UNARY(op: Operator, operand: Expr);
 }
 
 enum Stat {

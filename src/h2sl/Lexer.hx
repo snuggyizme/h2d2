@@ -409,6 +409,7 @@ class Token {
 	public var isTypeDeclaration: Bool = false;
 	public var isAssignment: Bool = false;
 	public var isVec: Bool = false;
+	public var isOp: Bool = false;
 
 	public function new(a: TokenType, b: String, c: Int, d: Int) : Void {
 		this.type = a;
@@ -432,6 +433,9 @@ class Token {
 			case TYPE_IVEC2 | TYPE_IVEC3 | TYPE_IVEC4 | TYPE_VEC2 | TYPE_VEC3 | TYPE_VEC4 | TYPE_UVEC2 | TYPE_UVEC3 | TYPE_UVEC4:
 				isVec = true;
 			
+			case OP_ADD | OP_SUB | OP_MUL | OP_DIV | OP_FLOOR_DIV | OP_MOD | OP_ASSIGN | OP_ADD_ASSIGN | OP_SUB_ASSIGN | OP_MUL_ASSIGN | OP_DIV_ASSIGN | OP_FLOOR_DIV_ASSIGN | OP_MOD_ASSIGN | OP_NOT | OP_AND | OP_EQ | OP_NEQ | OP_OR | OP_LT | OP_GT | OP_LTE | OP_GTE | OP_INC | OP_DEC:
+				isOp = true;
+
 			case _:
 				// so, you got a wife?
 		}
