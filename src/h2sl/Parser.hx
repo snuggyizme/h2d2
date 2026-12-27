@@ -121,6 +121,24 @@ class Parser {
 		}
 	}
 
+	private static function strToType(x: String) {
+		return switch ( x ) {
+			case "float": FLOAT;
+			case "int": INT;
+			case "bool": BOOL;
+			case "vec2": VEC2;
+			case "vec3": VEC3;
+			case "vec4": VEC4;
+			case "ivec2": IVEC2;
+			case "ivec3": IVEC3;
+			case "ivec4": IVEC4;
+			case "uvec2": UVEC2;
+			case "uvec3": UVEC3;
+			case "uvec4": UVEC4;
+			case _: null; // again I suck at knowing what to do here aughhhh
+		}
+	}
+
 	private static function parseExpr(minPrec: Int = 0) : Expr {
 		var left: Expr = parsePrefix();
 		
@@ -165,7 +183,7 @@ class Parser {
 
 			switch ( token.type ) {
 				case PAREN_OPEN:
-					var callData: CallData = parseCall();
+					var callData: CallData = parseCall(identifier.lexeme);
 					if ( callData == null ) {
 						err("Expected function args after start of function call");
 						return EXPR_ERR;
@@ -174,7 +192,7 @@ class Parser {
 					// Function call
 					var call: Expr = EXPR_CALL(callData.callee, callData.args);
 
-					if ( next.type == DOT ) {
+					if ( next().type == DOT ) {
 						// callee(blah).googoo //
 						return parseAccess(call);
 					}
@@ -192,15 +210,40 @@ class Parser {
 	/* should be called when pointer is at the <angle braces>:
 		foo ( <thing> , other , thing , googoo , gaga )
 	*/
-	private static function parseCall() : CallData {
+	private static function parseCall(calleeName: String) : CallData {
 		var args: Array<Expr> = [];
 
 		while ( true ) {
+			var upcoming: TokenType = get(1).type;
+
+			if ( upcoming == PAREN_CLOSE ) {
+				break;
+			}
+			
 			var arg: Expr = parseExpr();
+
+			if ( arg == null ) {
+				err("Expected expression");
+				return null;
+			}
+
 			args.push(arg);
 
 			var commaToken: Token = next();
+			if ( commaToken.type != COMMA ) {
+				err("Expected comma after argument in this function call");
+				// ↓↓↓↓↓↓↓↓ Goofy ass ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓ //
+				return { callee: CALLEE_PARSE_ERR_MISSING_COMMA, args: null };
+				/*
+					It's messy but I'm doing it to differentiate between
+					a missing comma crash and args being wrong/non-existant
+				*/
+			}
 		}
+
+		var isTypeConstructor: Bool = ( strToType(calleeName) != null );
+
+		return { callee: ( isTypeConstructor ) ? FUNC(calleeName) : TYPE(NORMAL_DATA(strToType(calleeName))), args: args };
 	}
 
 	private static function parsePrefix() : Expr {

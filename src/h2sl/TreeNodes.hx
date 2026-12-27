@@ -61,12 +61,13 @@ enum Literal {
 
 enum DataType {
 	NORMAL_DATA(type: GlslType); // float
-	ARRAY_DATA(element: DataType, ?size: Int); // float[3]
+	ARRAY_DATA(element: GlslType, ?size: Int); // float[3]
 }
 
 enum Callee {
 	FUNC(name: String); // sayHiToJeremy()
 	TYPE(type: DataType); // vec3()
+	CALLEE_PARSE_ERR_MISSING_COMMA;
 }
 
 enum Expr {
