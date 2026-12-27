@@ -215,7 +215,7 @@ class Parser {
 
 		while ( true ) {
 			var upcoming: TokenType = get(1).type;
-
+			
 			if ( upcoming == PAREN_CLOSE ) {
 				break;
 			}
