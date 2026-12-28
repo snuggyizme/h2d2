@@ -57,7 +57,13 @@ class Parser {
 	}
 	
 	private static inline function get(offset: Int = 0) : Token {
-		return tokens[i + offset];
+		if (
+			tokens.length < (i + offset) ||
+			0 < (i + offset)
+		) {
+			err("Out of bounds reach! Something caused the parser to try to read outside of your file");
+		}
+		return tokens[Std.int(Math.min(tokens.length, Math.max(0, i + offset)))];
 	}
 
 	private static inline function next(steps: Int = 1) : Token {
@@ -204,8 +210,9 @@ class Parser {
 
 				// Now, all below has a garunteed correct function call:
 
-				if ( next().type == DOT ) {
+				if ( get().type == DOT ) {
 					// 'callee(blah).googoo'
+					next();
 					return parseAccess(call);
 				}
 				return call; // 'callee(blah)'
@@ -220,6 +227,7 @@ class Parser {
 				return EXPR_UNARY_POST(EXPR_IDENTIFIER(identifier.lexeme), DEC); // 'x--'
 
 			case _:
+				back(); // Oops got a bit hungy
 				return EXPR_IDENTIFIER(identifier.lexeme); // 'pluh'
 		}
 	}
@@ -256,8 +264,9 @@ class Parser {
 		// Function call
 		var call: Expr;
 
-		if ( next().type == DOT ) {
-			// type(blah).googoo //
+		if ( get().type == DOT ) {
+			// type(blah).googoo
+			next();
 			return parseAccess(call);
 		}
 		return call; // type(blah)
@@ -295,6 +304,11 @@ class Parser {
 			if ( upcoming == PAREN_CLOSE ) {
 				break;
 			}
+
+			// Empty call ('foo()'), need to check that arg 0 isnt a closing parenthesis:
+			if ( i == 0 && get().type == PAREN_CLOSE ) {
+				break;
+			}
 			
 			var arg: Expr = parseExpr();
 
@@ -303,9 +317,9 @@ class Parser {
 			}
 
 			args.push(arg);
-
-			var commaToken: Token = next();
-			if ( commaToken.type != COMMA ) {
+												/* ignore if next is close paren to not force trailing */
+			var commaToken: Token = next();     /* comma (still allows it! better than raw glsl!!!! :PPP) */
+			if ( ( commaToken.type != COMMA ) && ( get(1).type != PAREN_CLOSE )) { /* <------/  */
 				return CD_ERR_NOT_A_COMMA;
 			}
 		}
@@ -324,6 +338,10 @@ class Parser {
 
 	private static function parsePrefix() : Expr {
 		var token: Token = next();
+
+		if ( token.isTypeDeclaration ) {
+			return parseTypeName();
+		}
 
 		return switch ( token.type ) {
 			case LITERAL_INT(value):
