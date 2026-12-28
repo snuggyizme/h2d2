@@ -173,16 +173,16 @@ class Parser {
 		return left;
 	}
 
+	private static inline function parseAccess(accessThis: Expr) : Expr {
+		var shouldBeAnotherIdentifier: Token = next();
+		return switch ( shouldBeAnotherIdentifier.type ) /* { KILL EVERYONE (ultrakill music is like relevant rn )}) */ {
+			case IDENTIFIER(name): EXPR_PROPERTY_ACCESS(accessThis, EXPR_IDENTIFIER(name));
+			case _: err('Expected property name to access on base \'${accessThis.getName() /* not cool but fine */}\''); EXPR_ERR;
+		}
+	}
+
 	private static function parseIdentifier() : Expr {
 		var identifier: Token = next();
-
-		inline function parseAccess(accessThis: Expr) : Expr {
-			var shouldBeAnotherIdentifier: Token = next();
-			return switch ( shouldBeAnotherIdentifier.type ) /* { KILL EVERYONE (ultrakill music is like relevant rn )}) */ {
-				case IDENTIFIER(name): EXPR_PROPERTY_ACCESS(accessThis, EXPR_IDENTIFIER(name));
-				case _: err('Expected property name to access on base \'${identifier.lexeme}\''); EXPR_ERR;
-			}
-		}
 
 		while ( true ) {
 			var token: Token = next();
@@ -190,9 +190,20 @@ class Parser {
 			switch ( token.type ) {
 				case PAREN_OPEN:
 					var callData: CallData = parseCall(identifier.lexeme);
-					if ( callData == null ) {
-						err("Expected function args after start of function call");
-						return EXPR_ERR;
+					
+					switch ( callData ) {
+						case CD_ERR_NOT_A_COMMA:
+							err("Expected comma after function parameter");
+							return EXPR_ERR;
+						case CD_ERR_NOT_AN_ARG:
+							err("Expected expression for function parameter");
+							return EXPR_ERR;
+						case CD_ERR_TOO_MANY_ARGS:
+							err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
+							return EXPR_ERR;
+						case _:
+							// pass
+
 					}
 					
 					// Function call
@@ -215,6 +226,12 @@ class Parser {
 					return EXPR_IDENTIFIER(identifier.lexeme);
 			}
 		}
+	}
+	
+	private static function parseTypeName() : Expr {
+		var typeName: Token = next();
+
+		
 	}
 
 	/* should be called when pointer is at the <angle braces>:

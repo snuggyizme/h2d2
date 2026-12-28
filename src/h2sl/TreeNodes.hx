@@ -96,7 +96,7 @@ enum Stat {
 	STAT_BREAK;
 	STAT_CONTINUE;
 	STAT_BLOCK(statements: Array<Stat>);
-	STAT_REPEAT(whileExpr: Expr, block: Stat);
+	STAT_REPEAT(times: Int, block: Stat);
 }
 
 enum VarDefModifier {
