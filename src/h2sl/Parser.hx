@@ -428,7 +428,9 @@ class Parser {
 			WHY DIDNT I THINK ABOUT MAKING THIS BEFORE?????!!!!!!!!!?!??!?!???!1!??! IM MAD! IVE BEEN DOING IT MANUALLY EACH TIME
 			LIKE A BLITHERING IDIOT
 
-			and it turns out its quite annoying to make this anyway, 
+			and it turns out its quite annoying to make this anyway, you can't match against variables or even do ==
+			if you have enums with arguments
+			#FIXME make this be sure that the arguments are eq
 		*/
 		return ( next().type.getIndex() == t.getIndex() );
 	}
