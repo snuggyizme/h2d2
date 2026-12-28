@@ -32,11 +32,19 @@ class Parser {
 		while ( get().type != EOF ) {
 			var token: Token = next(); // Advance!										/* Australia fair!!!!!.... no... I can't actually fuckin like you' */
 
-			switch ( token.type ) {
-				case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
-					parseVarDec();
-				case _:
-					// pass
+			if ( token.isTypeDeclaration ) {
+				parseVarDec();
+			} else
+			{
+				switch ( token.type ) {
+					case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
+						back(); // We consumed the declaration by accident
+						parseVarDec();
+					case IDENTIFIER(name):
+						STAT_STANDALONE_EXPR(parseIdentifier());
+					case _:
+						// pass
+				}
 			}
 		}
 	}
@@ -56,6 +64,10 @@ class Parser {
 		var firstConsumedToken: Token = tokens[i];
 		i += steps;
 		return firstConsumedToken;
+	}
+
+	private static inline function back(steps: Int = 1) : Token {
+		return next(-steps); 
 	}
 
 	private static inline function add(statement: Stat) : Void {
@@ -188,21 +200,7 @@ class Parser {
 
 		switch ( token.type ) {
 			case PAREN_OPEN:
-				var call: Expr;
-
-				switch ( parseCall(identifier.lexeme) ) {
-					case CD_ERR_NOT_A_COMMA:
-						err("Expected comma after function parameter");
-						return EXPR_ERR;
-					case CD_ERR_NOT_AN_ARG:
-						err("Expected expression for function parameter");
-						return EXPR_ERR;
-					case CD_ERR_TOO_MANY_ARGS:
-						err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
-						return EXPR_ERR;
-					case CD_SOME(callExpr):
-						call = callExpr;
-				}
+				var call: Expr = getCall(identifier.lexeme);
 
 				// Now, all below has a garunteed correct function call:
 
@@ -263,6 +261,22 @@ class Parser {
 			return parseAccess(call);
 		}
 		return call; // type(blah)
+	}
+
+	private static function getCall(calleeName: String) : Expr {
+		return switch ( parseCall(calleeName) ) {
+			case CD_ERR_NOT_A_COMMA:
+				err("Expected comma after function parameter");
+				EXPR_ERR;
+			case CD_ERR_NOT_AN_ARG:
+				err("Expected expression for function parameter");
+				EXPR_ERR;
+			case CD_ERR_TOO_MANY_ARGS:
+				err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
+				EXPR_ERR;
+			case CD_SOME(callExpr):
+				callExpr;
+		}
 	}
 
 	/* should be called when pointer is at the <angle braces>:

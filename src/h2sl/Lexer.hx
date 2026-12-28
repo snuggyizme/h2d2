@@ -42,7 +42,16 @@ enum TokenType {
 	CONTINUE;
 	RETURN;
 	PASS;
-	REPEAT; // The whole point lmao
+	// REPEAT; // The whole point lmao // Replaced by DEFINE PASS OVER
+	FRAMELOOP_DEFINE;
+	// Frameloop pass
+	FRAMELOOP_OVER;
+	// Why didn't I have any of these before lol:
+	FOR;
+	FUNC;
+	// Oh good idea me, have pub/priv for #includes!
+	PUBLIC;
+	PRIVATE; // parts :3
 
 	INCLUDE(path: String);
 
@@ -371,7 +380,9 @@ class Lexer {
 			case "continue": { CONTINUE; }
 			case "return":   { RETURN; }
 			case "pass":     { PASS; }
-			case "repeat":   { REPEAT; }
+			case "define":   { FRAMELOOP_DEFINE; }
+			// frameloop pass is secretly just pass
+			case "over":     { FRAMELOOP_OVER; }
 
 			case "void":     { TYPE_VOID; }
 			case "float":    { TYPE_FLOAT; }
