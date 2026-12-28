@@ -184,54 +184,79 @@ class Parser {
 	private static function parseIdentifier() : Expr {
 		var identifier: Token = next();
 
-		while ( true ) {
-			var token: Token = next();
+		var token: Token = next();
 
-			switch ( token.type ) {
-				case PAREN_OPEN:
-					var callData: CallData = parseCall(identifier.lexeme);
-					
-					switch ( callData ) {
-						case CD_ERR_NOT_A_COMMA:
-							err("Expected comma after function parameter");
-							return EXPR_ERR;
-						case CD_ERR_NOT_AN_ARG:
-							err("Expected expression for function parameter");
-							return EXPR_ERR;
-						case CD_ERR_TOO_MANY_ARGS:
-							err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
-							return EXPR_ERR;
-						case _:
-							// pass
+		switch ( token.type ) {
+			case PAREN_OPEN:
+				var call: Expr;
 
-					}
-					
-					// Function call
-					var call: Expr;
+				switch ( parseCall(identifier.lexeme) ) {
+					case CD_ERR_NOT_A_COMMA:
+						err("Expected comma after function parameter");
+						return EXPR_ERR;
+					case CD_ERR_NOT_AN_ARG:
+						err("Expected expression for function parameter");
+						return EXPR_ERR;
+					case CD_ERR_TOO_MANY_ARGS:
+						err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
+						return EXPR_ERR;
+					case CD_SOME(callExpr):
+						call = callExpr;
+				}
 
-					switch ( callData ) {
+				// Now, all below has a garunteed correct function call:
 
-					}
-
-					if ( next().type == DOT ) {
-						// callee(blah).googoo //
-						return parseAccess(call);
-					}
-					return call; // callee(blah)
-				
-				case DOT:
-					parseAccess(EXPR_IDENTIFIER(identifier.lexeme));
-				
-				case _:
-					return EXPR_IDENTIFIER(identifier.lexeme);
-			}
+				if ( next().type == DOT ) {
+					// 'callee(blah).googoo'
+					return parseAccess(call);
+				}
+				return call; // 'callee(blah)'
+			
+			case DOT:
+				return parseAccess(EXPR_IDENTIFIER(identifier.lexeme)); // 'goo.goo'
+			
+			case _:
+				return EXPR_IDENTIFIER(identifier.lexeme); // 'pluh'
 		}
 	}
 	
+	/*
+		⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆⬆
+		These two functions are too similar, surely mergable with effort but I'm not in the mood to fix it.
+		They started mergable but nonfunctional. I feel unoptimized and upset
+		⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇⬇
+	*/
+
 	private static function parseTypeName() : Expr {
 		var typeName: Token = next();
 
+		expect(PAREN_CLOSE);
+
+		var callData: CallData = parseCall(typeName.lexeme);
 		
+		switch ( callData ) {
+			case CD_ERR_NOT_A_COMMA:
+				err("Expected comma after function parameter");
+				return EXPR_ERR;
+			case CD_ERR_NOT_AN_ARG:
+				err("Expected expression for function parameter");
+				return EXPR_ERR;
+			case CD_ERR_TOO_MANY_ARGS:
+				err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
+				return EXPR_ERR;
+			case _:
+				// pass
+
+		}
+		
+		// Function call
+		var call: Expr;
+
+		if ( next().type == DOT ) {
+			// type(blah).googoo //
+			return parseAccess(call);
+		}
+		return call; // type(blah)
 	}
 
 	/* should be called when pointer is at the <angle braces>:
@@ -396,6 +421,16 @@ class Parser {
 			case _:
 				err("How did we get here");
 		}
+	}
+
+	private static inline function expect(t: TokenType) : Bool {
+		/*
+			WHY DIDNT I THINK ABOUT MAKING THIS BEFORE?????!!!!!!!!!?!??!?!???!1!??! IM MAD! IVE BEEN DOING IT MANUALLY EACH TIME
+			LIKE A BLITHERING IDIOT
+
+			and it turns out its quite annoying to make this anyway, 
+		*/
+		return ( next().type.getIndex() == t.getIndex() );
 	}
 }
 
