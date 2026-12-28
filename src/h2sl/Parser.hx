@@ -12,8 +12,13 @@ import h2sl.TreeNodes.Stat;
 import h2sl.TreeNodes.DataType.*;
 import h2sl.TreeNodes.Stat.*;
 import h2sl.TreeNodes.DataType;
+import h2sl.TreeNodes.CallData;
 
 class Parser {
+	private static inline final MAX_ARGS: Int = 32;
+
+	//
+
 	private static var tokens: Array<Token>;
 	private static var i: Int;
 
@@ -69,6 +74,7 @@ class Parser {
 			case TYPE_BOOL: BOOL;
 			case TYPE_VEC2: VEC2;
 			case TYPE_VEC3: VEC3;
+			case TYPE_VEC4: VEC4;
 			case TYPE_IVEC2: IVEC2;
 			case TYPE_IVEC3: IVEC3;
 			case TYPE_IVEC4: IVEC4;
@@ -190,7 +196,11 @@ class Parser {
 					}
 					
 					// Function call
-					var call: Expr = EXPR_CALL(callData.callee, callData.args);
+					var call: Expr;
+
+					switch ( callData ) {
+
+					}
 
 					if ( next().type == DOT ) {
 						// callee(blah).googoo //
@@ -213,7 +223,11 @@ class Parser {
 	private static function parseCall(calleeName: String) : CallData {
 		var args: Array<Expr> = [];
 
-		while ( true ) {
+		for ( i in 0...(MAX_ARGS + 1) ) {
+			if ( i == MAX_ARGS ) {
+				return CD_ERR_TOO_MANY_ARGS;
+			}
+
 			var upcoming: TokenType = get(1).type;
 			
 			if ( upcoming == PAREN_CLOSE ) {
@@ -223,27 +237,27 @@ class Parser {
 			var arg: Expr = parseExpr();
 
 			if ( arg == null ) {
-				err("Expected expression");
-				return null;
+				return CD_ERR_NOT_AN_ARG;
 			}
 
 			args.push(arg);
 
 			var commaToken: Token = next();
 			if ( commaToken.type != COMMA ) {
-				err("Expected comma after argument in this function call");
-				// ↓↓↓↓↓↓↓↓ Goofy ass ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓ //
-				return { callee: CALLEE_PARSE_ERR_MISSING_COMMA, args: null };
-				/*
-					It's messy but I'm doing it to differentiate between
-					a missing comma crash and args being wrong/non-existant
-				*/
+				return CD_ERR_NOT_A_COMMA;
 			}
 		}
 
+		next(); // He ATE them // Consume ')'
+
 		var isTypeConstructor: Bool = ( strToType(calleeName) != null );
 
-		return { callee: ( isTypeConstructor ) ? FUNC(calleeName) : TYPE(NORMAL_DATA(strToType(calleeName))), args: args };
+		return CD_SOME(
+			EXPR_CALL(
+				( isTypeConstructor ) ? TYPE(NORMAL_DATA(strToType(calleeName))) : FUNC(calleeName),
+				args,
+			)
+		);
 	}
 
 	private static function parsePrefix() : Expr {
@@ -384,10 +398,4 @@ class ParserError {
 	public function toString() : String {
 		return '! Error at $line:$col ( Near "${token.lexeme}" ) ! : $message';
 	}
-}
-
-@:structInit
-private class CallData {
-	public var callee: Callee;
-	public var args: Array<Expr>;
 }

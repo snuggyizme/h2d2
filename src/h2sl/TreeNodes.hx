@@ -67,7 +67,6 @@ enum DataType {
 enum Callee {
 	FUNC(name: String); // sayHiToJeremy()
 	TYPE(type: DataType); // vec3()
-	CALLEE_PARSE_ERR_MISSING_COMMA;
 }
 
 enum Expr {
@@ -105,4 +104,11 @@ enum VarDefModifier {
 	VDM_CONST;
 	VDM_UNIFORM;
 	VDM_BUFFER;
+}
+
+enum CallData {
+	CD_SOME(callExpr: Expr);
+	CD_ERR_NOT_A_COMMA;
+	CD_ERR_NOT_AN_ARG;
+	CD_ERR_TOO_MANY_ARGS;
 }
