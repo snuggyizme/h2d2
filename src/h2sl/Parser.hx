@@ -30,15 +30,17 @@ class Parser {
 		reset(input);
 		
 		while ( get().type != EOF ) {
-			var token: Token = next(); // Advance!										/* Australia fair!!!!!.... no... I can't actually fuckin like you' */
-
+			var token: Token = get(); // Advance!										/* Australia fair!!!!!.... no... I can't actually fuckin like you' */
+			/*
+				Actually, don't advance. swapped next() to get() to let each path handle
+				it's own consuming. Hungry motherfuckers they are,
+			*/
 			if ( token.isTypeDeclaration ) {
 				parseVarDec();
 			} else
 			{
 				switch ( token.type ) {
 					case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
-						back(); // We consumed the declaration by accident
 						parseVarDec();
 					case IDENTIFIER(name):
 						STAT_STANDALONE_EXPR(parseIdentifier());
@@ -59,11 +61,11 @@ class Parser {
 	private static inline function get(offset: Int = 0) : Token {
 		if (
 			tokens.length < (i + offset) ||
-			0 < (i + offset)
+			0 > (i + offset)
 		) {
 			err("Out of bounds reach! Something caused the parser to try to read outside of your file");
 		}
-		return tokens[Std.int(Math.min(tokens.length, Math.max(0, i + offset)))];
+		return tokens[Std.int(Math.min(tokens.length - 1, Math.max(0, i + offset)))];
 	}
 
 	private static inline function next(steps: Int = 1) : Token {
@@ -240,7 +242,7 @@ class Parser {
 	*/
 
 	private static function parseTypeName() : Expr {
-		var typeName: Token = next();
+		var typeName: Token = get();
 
 		expect(PAREN_CLOSE);
 
@@ -300,10 +302,6 @@ class Parser {
 			}
 
 			var upcoming: TokenType = get(1).type;
-			
-			if ( upcoming == PAREN_CLOSE ) {
-				break;
-			}
 
 			// Empty call ('foo()'), need to check that arg 0 isnt a closing parenthesis:
 			if ( i == 0 && get().type == PAREN_CLOSE ) {
@@ -317,6 +315,13 @@ class Parser {
 			}
 
 			args.push(arg);
+
+			// NOW break if we see ) coming up (the ball just keeps getting bigger and bigger...)
+			// AFFFFTERRRR we parse the arg
+			if ( upcoming == PAREN_CLOSE ) {
+				break;
+			}
+
 												/* ignore if next is close paren to not force trailing */
 			var commaToken: Token = next();     /* comma (still allows it! better than raw glsl!!!! :PPP) */
 			if ( ( commaToken.type != COMMA ) && ( get(1).type != PAREN_CLOSE )) { /* <------/  */
