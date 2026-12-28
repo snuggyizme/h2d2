@@ -42,23 +42,21 @@ class Parser {
 		*/
 		if ( token.isTypeDeclaration ) {
 			return parseVarDec();
-		} else
-		{
-			switch ( token.type ) {
-				case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
-					return parseVarDec();
-				case IDENTIFIER(_name):
-					var thing: Stat = STAT_STANDALONE_EXPR(parseIdentifier());
-					
-					next(); // Absorb ';'
+		}
+		switch ( token.type ) {
+			case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
+				return parseVarDec();
+			case IDENTIFIER(_name):
+				var thing: Stat = STAT_STANDALONE_EXPR(parseIdentifier());
+				
+				next(); // Absorb ';'
 
-					return thing;
-				case BRACE_OPEN:
-					return parseBlock();
-				case _:
-					next();
-					return STAT_ERR;
-			}
+				return thing;
+			case BRACE_OPEN:
+				return parseBlock();
+			case _:
+				next();
+				return STAT_ERR;
 		}
 	}
 
