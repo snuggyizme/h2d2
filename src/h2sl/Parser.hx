@@ -30,7 +30,7 @@ class Parser {
 		reset(input);
 		
 		while ( get().type != EOF ) {
-			parseStatement();
+			add(parseStatement());
 		}
 	}
 
@@ -48,12 +48,15 @@ class Parser {
 				case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
 					return parseVarDec();
 				case IDENTIFIER(_name):
-					return STAT_STANDALONE_EXPR(parseIdentifier());
+					var thing: Stat = STAT_STANDALONE_EXPR(parseIdentifier());
+					
+					next(); // Absorb ';'
+
+					return thing;
 				case BRACE_OPEN:
 					return parseBlock();
-				case DOLLAR:
-					return parseBufferAccess();
 				case _:
+					next();
 					return STAT_ERR;
 			}
 		}
@@ -203,16 +206,18 @@ class Parser {
 
 	private static function parseBlock() : Stat {
 		// Please start at:
-		// { <stuff;> stuff; stuff; }
+		// <{> stuff; stuff; stuff; }
 		/*
 			^ that's half a note to every time this function is called and also a note
 			to the function. Please, work how I intend.
 		*/
 		
+		next();
+
 		var stats: Array<Stat> = [];
 		
 		while ( true ) {
-			if ( expect(BRACE_CLOSE) ) {
+			if ( get().type == BRACE_CLOSE ) {
 				break;
 			}
 			stats.push(parseStatement());
@@ -271,27 +276,12 @@ class Parser {
 	private static function parseTypeName() : Expr {
 		var typeName: Token = get();
 
-		expect(PAREN_CLOSE);
-
-		var callData: CallData = parseCall(typeName.lexeme);
-		
-		switch ( callData ) {
-			case CD_ERR_NOT_A_COMMA:
-				err("Expected comma after function parameter");
-				return EXPR_ERR;
-			case CD_ERR_NOT_AN_ARG:
-				err("Expected expression for function parameter");
-				return EXPR_ERR;
-			case CD_ERR_TOO_MANY_ARGS:
-				err("Something went wrong, or you are trying to call a function with 32 or more arguments. Please stop");
-				return EXPR_ERR;
-			case _:
-				// pass
-
+		if ( ! expect(PAREN_CLOSE) ) {
+			err("Expected ')'"); // What? Aren't we here: `type<<(>>1.0, 1.0, 1.0).x`
 		}
-		
+
 		// Function call
-		var call: Expr;
+		var call: Expr = getCall(typeName.lexeme);
 
 		if ( get().type == DOT ) {
 			// type(blah).googoo
@@ -400,6 +390,19 @@ class Parser {
 			case OP_NOT | OP_ADD | OP_SUB:
 				var operand: Expr = parseExpr(7);
 				EXPR_UNARY(tokenToOp(token), operand);
+			
+			case DOLLAR: // $bufferAccess
+				if ( expect(IDENTIFIER("")) ) {
+					var identifierToken: Token = next(); // I cbf to check these anymore. I think we advance.
+					var identifier: Expr = parseIdentifier();
+					
+					EXPR_BUFFER_ACCESS(identifierToken.lexeme); // <- not going to be nice about this 521/29/12/26
+				} else
+				{
+					err("Expected identifier after $ in buffer access expression");
+					return EXPR_ERR;
+				}
+				
 			
 			case _:
 				err("Expected expression");
