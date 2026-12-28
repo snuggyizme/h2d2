@@ -46,16 +46,36 @@ class Parser {
 		switch ( token.type ) {
 			case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
 				return parseVarDec();
+
 			case IDENTIFIER(_name):
 				var thing: Stat = STAT_STANDALONE_EXPR(parseIdentifier());
 				
 				next(); // Absorb ';'
 
 				return thing;
+
 			case BRACE_OPEN:
 				return parseBlock();
+
+			/* Try for either 'define pass over LITERAL_INT' or 'define pass' */
+			case FRAMELOOP_DEFINE:
+				if ( ! expect(PASS) ) {
+					err("Expected 'over' after 'define'");
+					return STAT_ERR;
+				}
+
+				if ( expect(FRAMELOOP_OVER) ) {
+					// Set amount of iterations
+					match ( get(1) ) {
+						case LITERAL_INT(value):
+							next(); // Yes, it is a number.
+					}
+				}
+				// Inf amount of iterations (brakeeee!!!!!! BRAAAKKKKEEE!!!!)
+
 			case _:
 				next();
+				err("Could not parse statement");
 				return STAT_ERR;
 		}
 	}

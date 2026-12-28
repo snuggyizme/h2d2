@@ -42,9 +42,8 @@ enum TokenType {
 	CONTINUE;
 	RETURN;
 	PASS;
-	// REPEAT; // The whole point lmao // Replaced by DEFINE PASS OVER
+	// King n queen of h2sl-ville
 	FRAMELOOP_DEFINE;
-	// Frameloop pass
 	FRAMELOOP_OVER;
 	// Why didn't I have any of these before lol:
 	FOR;
