@@ -417,6 +417,12 @@ class Token {
 		this.line = c;
 		this.col = d;
 
+		/*
+			Only reason there are multiple switches are because switches are exclusive. If you add a check for something
+			here and it errors, add another switch i guess. If you want to clean this up I think there's a method for this
+			maybe it's TokenType.match(a) ? I don't want to loose track of my brain working on parser rn so I might come back to this.
+		*/
+
 		switch (a) {
 			case TYPE_BOOL | TYPE_FLOAT | TYPE_INT | TYPE_VEC2 | TYPE_VEC3 | TYPE_VEC4 | TYPE_IVEC2 | TYPE_IVEC3 | TYPE_IVEC4 | TYPE_UVEC2 | TYPE_UVEC3 | TYPE_UVEC4: {
 				isTypeDeclaration = true;
