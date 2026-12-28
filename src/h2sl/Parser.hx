@@ -336,6 +336,7 @@ class Parser {
 				EXPR_LITERAL(BOOL(value));
 			
 			case IDENTIFIER(name):
+				back(); // owo kill me now
 				parseIdentifier();
 			
 			case PAREN_OPEN:
