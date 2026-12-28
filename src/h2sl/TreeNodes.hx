@@ -100,7 +100,9 @@ enum Stat {
 	STAT_REPEAT(times: Int, block: Stat);
 	STAT_INC(base: String);
 	STAT_DEC(base: String);
-	STAT_STANDALONE_EXPR(expression: Expr)
+	STAT_STANDALONE_EXPR(expression: Expr);
+
+	STAT_ERR;
 }
 
 enum VarDefModifier {

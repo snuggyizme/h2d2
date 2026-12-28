@@ -30,23 +30,31 @@ class Parser {
 		reset(input);
 		
 		while ( get().type != EOF ) {
-			var token: Token = get(); // Advance!										/* Australia fair!!!!!.... no... I can't actually fuckin like you' */
-			/*
-				Actually, don't advance. swapped next() to get() to let each path handle
-				it's own consuming. Hungry motherfuckers they are,
-			*/
-			if ( token.isTypeDeclaration ) {
-				parseVarDec();
-			} else
-			{
-				switch ( token.type ) {
-					case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
-						parseVarDec();
-					case IDENTIFIER(name):
-						STAT_STANDALONE_EXPR(parseIdentifier());
-					case _:
-						// pass
-				}
+			parseStatement();
+		}
+	}
+
+	private static function parseStatement() : Stat {
+		var token: Token = get(); // Advance!										/* Australia fair!!!!!.... no... I can't actually fuckin like you' */
+		/*
+			Actually, don't advance. swapped next() to get() to let each path handle
+			it's own consuming. Hungry motherfuckers they are,
+		*/
+		if ( token.isTypeDeclaration ) {
+			return parseVarDec();
+		} else
+		{
+			switch ( token.type ) {
+				case DEC_CONST | DEC_UNIFORM | DEC_BUFFER:
+					return parseVarDec();
+				case IDENTIFIER(_name):
+					return STAT_STANDALONE_EXPR(parseIdentifier());
+				case BRACE_OPEN:
+					return parseBlock();
+				case DOLLAR:
+					return parseBufferAccess();
+				case _:
+					return STAT_ERR;
 			}
 		}
 	}
@@ -191,6 +199,25 @@ class Parser {
 		}
 
 		return left;
+	}
+
+	private static function parseBlock() : Stat {
+		// Please start at:
+		// { <stuff;> stuff; stuff; }
+		/*
+			^ that's half a note to every time this function is called and also a note
+			to the function. Please, work how I intend.
+		*/
+		
+		var stats: Array<Stat> = [];
+		
+		while ( true ) {
+			if ( expect(BRACE_CLOSE) ) {
+				break;
+			}
+			stats.push(parseStatement());
+		}
+		return STAT_BLOCK(stats);
 	}
 
 	private static inline function parseAccess(accessThis: Expr) : Expr {
@@ -384,7 +411,7 @@ class Parser {
 
 	}
 
-	private static function parseVarDec() : Void {
+	private static function parseVarDec() : Stat {
 		var mod: VarDefModifier = switch ( get(0).type ) {
 			case DEC_CONST: VDM_CONST;
 			case DEC_UNIFORM: VDM_UNIFORM;
@@ -401,11 +428,11 @@ class Parser {
 			{
 				err('Expected variable type declaration after \'$modName}\'');
 			}
-			return;
+			return STAT_ERR;
 		}
 		if ( typeToken.type == TYPE_VOID ) {
 			err("Variables can not be assigned to type void");
-			return;
+			return STAT_ERR;
 		}
 		// <- When adding samplers, here check and block sampler constants.
 		switch ( get(2).type ) {
@@ -413,7 +440,7 @@ class Parser {
 				// pass
 			case _:
 				err("Expected identifier after type declaration");
-				return;
+				return STAT_ERR;
 		}
 		var name: String = get(2).lexeme; // Bit dirty, don't kill me
 		var data: DataType = NORMAL_DATA(tokenToType(typeToken));
@@ -423,24 +450,24 @@ class Parser {
 
 			if ( mod == VDM_CONST || mod == VDM_BUFFER ) {
 				err('Definition of \'$modName\' requires inital value');
-				return;
+				return STAT_ERR;
 			}
-			next(3);
+			next(4); // i dont know if i can step that far in one jump, my legs aint that long
 			
 			switch ( mod ) {
 				case VDM_UNIFORM:
-					add(STAT_UNIFORM_DEC(data, name));
+					return(STAT_UNIFORM_DEC(data, name));
 				case VDM_NONE:
-					add(STAT_VAR_DEC(data, name));
+					return(STAT_VAR_DEC(data, name));
 				case _:
 					err("How did we get here");
 			}
-			return; // Finish happy after creating an uninitialized variable
+			return STAT_ERR; // Finish happy after creating an uninitialized variable
 		}
 		if ( get(3).type != OP_ASSIGN ) {
 			// = only. No += / -= / *= / /= / //= / %= as this is initial
 			err("Expected '=' and initial assignment of variable");
-			return;
+			return STAT_ERR;
 		}
 		
 		next(3);
@@ -448,20 +475,20 @@ class Parser {
 
 		if ( get(0).type != SEMICOLON ) {
 			err("Expected ';' after variable declaration");
-			return;
+			return STAT_ERR;
 		}
 		next();
 
 		switch ( mod ) {
 			case VDM_CONST:
-				add(STAT_CONST_DEC(data, name, initExpr));
+				return(STAT_CONST_DEC(data, name, initExpr));
 			case VDM_BUFFER:
-				add(STAT_BUFFER_DEC(data, name, initExpr));
+				return(STAT_BUFFER_DEC(data, name, initExpr));
 			case VDM_UNIFORM:
 				err("Do not provide inital values to uniforms");
-				return;
+				return STAT_ERR;
 			case VDM_NONE:
-				add(STAT_VAR_DEC(data, name, initExpr));
+				return(STAT_VAR_DEC(data, name, initExpr));
 			case _:
 				err("How did we get here");
 		}
