@@ -215,6 +215,12 @@ class Parser {
 			case DOT:
 				return parseAccess(EXPR_IDENTIFIER(identifier.lexeme)); // 'goo.goo'
 			
+			case OP_INC:
+				return EXPR_UNARY_POST(EXPR_IDENTIFIER(identifier.lexeme), INC); // 'x++'
+			
+			case OP_DEC:
+				return EXPR_UNARY_POST(EXPR_IDENTIFIER(identifier.lexeme), DEC); // 'x--'
+
 			case _:
 				return EXPR_IDENTIFIER(identifier.lexeme); // 'pluh'
 		}
