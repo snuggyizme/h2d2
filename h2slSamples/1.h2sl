@@ -1,4 +1,4 @@
-uniform float iterations; Uniforms are set in h2d2 in the inspector.
+uniform float iterations; // Uniforms are set in h2d2 in the inspector.
 uniform float speed;
 
 buffer float a = 0.0; // This variable will be stored across all sections. Sections boundaries are invisible but I will mark them here with "; --------------"
