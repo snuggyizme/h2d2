@@ -324,7 +324,7 @@ class Parser {
 
 												/* ignore if next is close paren to not force trailing */
 			var commaToken: Token = next();     /* comma (still allows it! better than raw glsl!!!! :PPP) */
-			if ( ( commaToken.type != COMMA ) && ( get(1).type != PAREN_CLOSE )) { /* <------/  */
+			if ( ( commaToken.type != COMMA ) && ( get(-1).type != PAREN_CLOSE )) { /* <------/  */
 				return CD_ERR_NOT_A_COMMA;
 			}
 		}
