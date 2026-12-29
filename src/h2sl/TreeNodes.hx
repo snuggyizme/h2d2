@@ -80,6 +80,7 @@ enum Expr {
 	EXPR_UNARY(op: Operator, operand: Expr);
 	EXPR_UNARY_POST(operand: Expr, op: Operator);
 	EXPR_PROPERTY_ACCESS(identifierBase: Expr, identifierAccess: Expr);
+	EXPR_INFINITY;
 
 	EXPR_ERR;
 }
@@ -97,7 +98,7 @@ enum Stat {
 	STAT_BREAK;
 	STAT_CONTINUE;
 	STAT_BLOCK(statements: Array<Stat>);
-	STAT_REPEAT(times: Int, block: Stat);
+	STAT_FRAMELOOP(times: Expr, block: Stat);
 	STAT_INC(base: String);
 	STAT_DEC(base: String);
 	STAT_STANDALONE_EXPR(expression: Expr);

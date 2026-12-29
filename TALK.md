@@ -1,4 +1,5 @@
-enter @snuggyizme 28/12/26
+enter @snuggyizme 28/12/26\
+{
 
 I'll ramble here as long as I'm alone, but surely it'll be a good read lol
 Meant as like a general chat if I find friends :P
@@ -132,8 +133,20 @@ The H2SL plan:\
 	Cry about it, I like func, it's fun key. and yeah pub/priv doesn't look satisfying in front a type name, and it makes it easier to parse, soooooooooo yuh
 
 
-exit stage riiigghhhtttt----
+	exit stage riiigghhhtttt----
 
+}\
 exit @snuggyizme 28/12/26
+
+enter @snuggyizme 29/12/26\
+{
+	
+When vec3/vec4 uniforms can be eventually set with some sort of compiler flag to be viewable as a colour instead of a raw vec4, ui.nodes.Property can just be expanded to have something like this:
+```rust
+COLOUR(vector: Property /* vec3/vec4 */);
+```
+
+}\
+exit @snuggyizme 29/12/26
 
 *1 Reminder to add controls for FPS, render time in seconds or frames (2 fields that setter eachother) :3

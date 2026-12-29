@@ -51,7 +51,6 @@ class Parser {
 				var thing: Stat = STAT_STANDALONE_EXPR(parseIdentifier());
 				
 				next(); // Absorb ';'
-
 				return thing;
 
 			case BRACE_OPEN:
@@ -66,12 +65,12 @@ class Parser {
 
 				if ( expect(FRAMELOOP_OVER) ) {
 					// Set amount of iterations
-					match ( get(1) ) {
-						case LITERAL_INT(value):
-							next(); // Yes, it is a number.
-					}
+					var amount: Expr = parseExpr();
+					return STAT_FRAMELOOP(amount, parseBlock());
 				}
 				// Inf amount of iterations (brakeeee!!!!!! BRAAAKKKKEEE!!!!)
+				next(1);
+				return STAT_FRAMELOOP(EXPR_INFINITY, parseBlock());
 
 			case _:
 				next();
@@ -190,7 +189,7 @@ class Parser {
 			case "uvec2": UVEC2;
 			case "uvec3": UVEC3;
 			case "uvec4": UVEC4;
-			case _: null; // again I suck at knowing what to do here aughhhh
+			case _: null; // again uh, random bullshit go!
 		}
 	}
 
@@ -236,6 +235,7 @@ class Parser {
 		
 		while ( true ) {
 			if ( get().type == BRACE_CLOSE ) {
+				next();
 				break;
 			}
 			stats.push(parseStatement());
@@ -298,7 +298,6 @@ class Parser {
 			err("Expected ')'"); // What? Aren't we here: `type<<(>>1.0, 1.0, 1.0).x`
 		}
 
-		// Function call
 		var call: Expr = getCall(typeName.lexeme);
 
 		if ( get().type == DOT ) {
@@ -380,6 +379,7 @@ class Parser {
 		var token: Token = next();
 
 		if ( token.isTypeDeclaration ) {
+			back();
 			return parseTypeName();
 		}
 
@@ -393,8 +393,8 @@ class Parser {
 			case LITERAL_BOOL(value):
 				EXPR_LITERAL(BOOL(value));
 			
-			case IDENTIFIER(name):
-				back(); // owo kill me now
+			case IDENTIFIER(_name):
+				back();
 				parseIdentifier();
 			
 			case PAREN_OPEN:
